@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const ui = await readFile(new URL("../assets/js/pinterest.js", import.meta.url), "utf8");
 const server = await readFile(new URL("./src/server.js", import.meta.url), "utf8");
+const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
 assert.match(ui, /PENDING_BOARD_OPERATION_KEY/);
 assert.match(ui, /window\.crypto\.getRandomValues/);
 assert.match(ui, /'Idempotency-Key': pendingBoardOperation\.key/);
@@ -26,4 +27,6 @@ assert.match(server, /no OAuth request was sent/);
 assert.match(server, /fetch failed|ECONNRESET/);
 assert.match(server, /pinterestRefreshAttempted/);
 assert.match(server, /agent_unavailable:true/);
+// The homepage shares the disconnect handler and must show the local-only revocation warning.
+assert.match(home, /<\/div>\s*<p id="disconnect-error"[^>]*><\/p>/);
 console.log("Pinterest Model 2 Hub contract PASS (stable board key, replay handling, uncertain outcome, refresh and disconnect disclosures).");
